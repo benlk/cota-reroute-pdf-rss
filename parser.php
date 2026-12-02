@@ -53,20 +53,52 @@ function return_csv_line( $args = [] ) {
 }
 
 /**
+ * Extract alerts from the current Gatsby payload or the legacy flat payload.
+ *
+ * @param string $json The scraped JSON payload.
+ * @return array|false The alert list, or false when the JSON shape is invalid.
+ */
+function extract_alerts( $json ) {
+    $payload = json_decode( $json, true );
+
+    if ( ! is_array( $payload ) ) {
+        error_log( 'Could not decode scraped JSON: ' . json_last_error_msg() );
+        return false;
+    }
+
+    $alerts = $payload['data']['wp']['themeGeneralSettings']['acfHeaderAlerts']['alerts'] ?? null;
+
+    if ( is_array( $alerts ) ) {
+        return $alerts;
+    }
+
+    // Continue accepting the flat alert array produced by the old ACF endpoint.
+    if ( array_is_list( $payload ) ) {
+        return $payload;
+    }
+
+    error_log( 'Scraped JSON did not contain a header alert list' );
+    return false;
+}
+
+/**
  * Loop through the JSON file, and:
  * - check to see if the items in the JSON file are already in the JSON file
  * - if the line isn't in the JSON file, echo it in the CSV format we expect
+ *
+ * @param resource $json_handle The scraped options JSON
+ * @param resource $csv_handle  The CSV of past PDFs
  */
 function iterate( $json_handle, $csv_handle ) {
-    $json = file_get_contents( JSON_FILE );
-    $alerts = json_decode( $json, true );
+    $json = stream_get_contents( $json_handle );
+    $alerts = extract_alerts( $json );
 
     $csv_contents = file_get_contents( CSV_FILE );
 
     error_log( var_export( $csv_contents, true ));
 
-    if ( empty( $alerts ) ) {
-        return;
+    if ( false === $alerts ) {
+        exit(3);
     }
 
     foreach ( $alerts as $alert ) {
@@ -79,6 +111,10 @@ function iterate( $json_handle, $csv_handle ) {
         $new_entry['link_url']    = $alert['link']['url'] ?? '';
         $new_entry['link_target'] = $alert['link']['target'] ?? '';
         $new_entry['time']        = time();
+
+        if ( str_starts_with( $new_entry['link_url'], '/' ) ) {
+            $new_entry['link_url'] = 'https://cota.com' . $new_entry['link_url'];
+        }
 
         error_log( var_export( $new_entry, true ) );
 
@@ -101,9 +137,10 @@ function iterate( $json_handle, $csv_handle ) {
 };
 
 /**
- * Generate a line for the CSV, for checking purposes
+ * Generate a line for the CSV, for checking pre-existence
  *
  * @link https://www.php.net/manual/en/function.fputcsv.php#74118
+ * @return string The CSV line for checking pre-existence
  */
 function generate_csv_line_for_checking( $entry ) {
     $csv = fopen('php://temp/maxmemory:'. (5*1024*1024), 'r+');
@@ -118,7 +155,9 @@ function generate_csv_line_for_checking( $entry ) {
 }
 
 /**
- * Main
+ * Parse the JSON to populate the CSV.
+ * 
+ * @return void
  */
 function main() {
     /**

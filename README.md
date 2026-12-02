@@ -45,11 +45,26 @@ GitHub serves the RSS feed with the incorrect [`Content-Type` header](https://de
 
 ## How & Credits
 
-This project scrapes and archives the contents of the "Alerts" box which is intermittently present in the header of COTA.com. [COTA.com is a Gatsby app](https://whatcms.org/?s=cota.com), and that header is baked in directly. While examining the site's source code one day, I discovered a reference to the WordPress site which powers the Gatsby app. From there, I examined the read-only side of its WP-JSON API, and discovered that the "Alerts" box appears to be powered by the Advanced Custom Fields plugin for WordPress. So rather than scraping the COTA.com Gatsby app directly, I check the ACF endpoint to see if there's a new Alert posted.
+This project scrapes and archives the contents of the "Alerts" box which is intermittently present in the header of COTA.com. [COTA.com is a Gatsby app](https://whatcms.org/?s=cota.com), and the header alert data is available through the Gatsby page-data endpoint. The scraper downloads that JSON payload and the parser extracts any alerts, which look something like this:
 
-https://github.com/benlk/cota-reroute-pdf-rss/blob/11a931909553c71107970c0f0490ff7a64b9f323/scraper.bash#L3
+```json
+"alerts": [
+    {
+        "expirationDate": "2026/12/09",
+        "backgroundColor": "#AF272F",
+        "description": "Learn about service changes effective Jan. 4, 2027. Join us Dec. 2 at 6 p.m. or Dec. 8 at noon.",
+        "header": "Public Info Meetings",
+        "icon": null,
+        "link": {
+        "url": "/servicechanges",
+        "title": "Learn More Here",
+        "target": ""
+        }
+    }
+]
+```
 
-The alert gets saved as JSON to a temporary `build/` directory. I then use [a PHP script](https://github.com/benlk/cota-reroute-pdf-rss/blob/main/parser.php) to parse the JSON file and add any _new_ alerts to [a CSV file](https://github.com/benlk/cota-reroute-pdf-rss/blob/main/alerts-log.csv) listing all historical alerts. 
+The alert gets saved as JSON to a temporary `build/` directory. I then use [a PHP script](https://github.com/benlk/cota-reroute-pdf-rss/blob/main/parser.php) to parse the JSON file and add any _new_ alerts to [a CSV file](https://github.com/benlk/cota-reroute-pdf-rss/blob/main/alerts-log.csv) listing all historical alerts.
 
 https://github.com/benlk/cota-reroute-pdf-rss/blob/11a931909553c71107970c0f0490ff7a64b9f323/parser.php#L79-L89
 

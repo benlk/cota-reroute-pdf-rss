@@ -1,3 +1,9 @@
 #! /bin/bash
 set -euo pipefail
-curl -s "https://author.cota.com/wp-json/acf/v2/options/" | jq '.acf.alerts' > build/acf-options.json
+
+# Download the Gatsby page-data payload for the header alerts.
+mkdir -p build
+curl --fail --silent --show-error \
+    "https://cota.com/page-data/sq/d/3924597943.json" \
+    | jq '.data.wp.themeGeneralSettings.acfHeaderAlerts.alerts' \
+    > build/acf-options.json
