@@ -7,6 +7,13 @@
 		<atom:link href="https://raw.githubusercontent.com/benlk/cota-reroute-pdf-rss/main/rss.xml" rel="self" type="application/rss+xml"/>
 
 		<item>
+				<title>Possible Service Delays: Dec. 14</title>
+				<link>https://cota.com/reroutes</link>
+				<description><![CDATA[<p><a href="https://cota.com/reroutes">Learn More: https://cota.com/reroutes</a></p>]]></description>
+				<pubDate>Fri, 11 Dec 2026 19:32:11 +0000</pubDate>
+				<guid>https://cota.com/reroutes#Fri%2C%2011%20Dec%202026%2019%3A32%3A11%20%2B0000</guid>
+			</item>
+<item>
 				<title>Public Info Meetings: Learn about service changes effective Jan. 4, 2027. Join us Dec. 2 at 6 p.m. or Dec. 8 at noon.</title>
 				<link>https://cota.com/servicechanges</link>
 				<description><![CDATA[<p><a href="https://cota.com/servicechanges">Learn More Here: https://cota.com/servicechanges</a></p>]]></description>
